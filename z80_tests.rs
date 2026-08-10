@@ -14,25 +14,25 @@ impl Z80_io for IO {
     }
 }
 
-fn run_test(cpu: &mut Z80<IO>, rom: &[u8], cyc_expected: u64) {
+fn run_test(cpu: &mut Z80, io: &mut IO, rom: &[u8], cyc_expected: u64) {
     for (i, byte) in rom.iter().enumerate() {
-        cpu.io.write_byte(0x100 + i as u16, *byte);
+        io.write_byte(0x100 + i as u16, *byte);
     }
 
     let mut cyc: u64 = 0;
 
     cpu.init();
     cpu.pc = 0x100;
-    cpu.io.write_byte(0,0xd3);
-    cpu.io.write_byte(1,0);
-    cpu.io.write_byte(5,0xdb);
-    cpu.io.write_byte(6,0);
-    cpu.io.write_byte(7,0xc9);
+    io.write_byte(0,0xd3);
+    io.write_byte(1,0);
+    io.write_byte(5,0xdb);
+    io.write_byte(6,0);
+    io.write_byte(7,0xc9);
 
     let mut nb_instructions: u64 = 0;
     while !cpu.test_finished {
         nb_instructions += 1;
-        cyc = cyc.wrapping_add(cpu.step().into());
+        cyc = cyc.wrapping_add(cpu.step(io).into());
     }
     let diff = cyc_expected.wrapping_sub(cyc);
     println!(
@@ -52,9 +52,9 @@ pub fn main() {
         mem: [0; 0x10000],
     };
 
-    let mut cpu = Z80::new(memory);
+    let mut cpu = Z80::new();
 
-    run_test(&mut cpu, include_bytes!("./roms/prelim.com"), 8721);
-    run_test(&mut cpu, include_bytes!("./roms/zexdoc.cim"), 46734978649);
-    run_test(&mut cpu, include_bytes!("roms/zexall.cim"), 46734978649);
+    run_test(&mut cpu, &mut memory, include_bytes!("./roms/prelim.com"), 8721);
+    run_test(&mut cpu, &mut memory, include_bytes!("./roms/zexdoc.cim"), 46734978649);
+    run_test(&mut cpu, &mut memory, include_bytes!("roms/zexall.cim"), 46734978649);
 }

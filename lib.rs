@@ -23,18 +23,20 @@
 //!    }
 //!}
 //!
-//!let mut cpu = Z80::new(IO {
+//!let mut cpu = Z80::new();
+//!
+//!let mut io = IO {
 //!    mem: [0; 0x10000],
-//!});
+//!};
 //!
 //!let rom = vec![0, 0, 0]; // etc
 //!
 //!for (i, byte) in rom.iter().enumerate() {
-//!    cpu.io.write_byte(i as _, *byte);
+//!    io.write_byte(i as _, *byte);
 //!}
 //!
 //!loop {
-//!    cpu.step();
+//!    cpu.step(&mut io);
 //!    break;
 //!}
 //!```
