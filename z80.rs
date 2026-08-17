@@ -221,6 +221,55 @@ impl Z80 {
     pub fn clr_irq(&mut self) {
         self.irq_pending = 0 as i32 as uint8_t;
     }
+
+    // Register getter functions (read only, so cant possibly affect cpu state)
+    // (at least i think! :D)
+
+
+    pub fn get_a(&self) -> u8 {
+        let af = unsafe { self.c2rust_unnamed.af };
+        (af >> 8) as u8
+    }
+
+    pub fn get_f(&self) -> u8 {
+        let af = unsafe { self.c2rust_unnamed.af };
+        af as u8
+    }
+
+    pub fn get_af(&self) -> u16 {
+        // SAFETY: `new()` and `init()` run this before any `step()` happens,
+        // and these are just bytes so there isn't any possible invalid combination
+        // of bits.
+        unsafe { self.c2rust_unnamed.af }
+    }
+
+    pub fn get_bc(&self) -> u16 {
+        unsafe { self.c2rust_unnamed_0.bc }
+    }
+
+    pub fn get_de(&self) -> u16 {
+        unsafe { self.c2rust_unnamed_1.de }
+    }
+
+    pub fn get_hl(&self) -> u16 {
+        unsafe { self.c2rust_unnamed_2.hl }
+    }
+
+    pub fn get_af2(&self) -> u16 {
+        unsafe { self.c2rust_unnamed_3.a_f_ }
+    }
+
+    pub fn get_bc2(&self) -> u16 {
+        unsafe { self.c2rust_unnamed_4.b_c_ }
+    }
+
+    pub fn get_de2(&self) -> u16 {
+        unsafe { self.c2rust_unnamed_5.d_e_ }
+    }
+
+    pub fn get_hl2(&self) -> u16 {
+        unsafe { self.c2rust_unnamed_6.h_l_ }
+    }
 }
 
 #[derive(Copy, Clone)]
@@ -4143,4 +4192,16 @@ unsafe fn exec_opcode_ed<T: Z80_io>(z: *mut Z80, io: *mut T, mut opcode: uint8_t
         _ => {}
     }
     return cyc;
+}
+
+
+// Byte order is what i expect
+#[test]
+fn register_byte_order() {
+    let mut cpu = Z80::new();
+    cpu.init();
+    cpu.c2rust_unnamed.af = 0x12_34; // A = 0x12, F = 0x34
+    assert_eq!(cpu.get_a(), 0x12);
+    assert_eq!(cpu.get_f(), 0x34);
+    assert_eq!(cpu.get_af(), 0x1234);
 }
